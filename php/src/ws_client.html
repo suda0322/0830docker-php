@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"
+    <title>WebSocket Client Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #messages { margin-top: 20px; border: 1px solid #ccc; padding: 10px; height: 200px; overflow-y: scroll; }
+    </style>
+</head>
+<body>
+    <h1>WebSocket 接続テスト</h1>
+    <div id="messages"></div>
+
+    <!-- Socket.IOのクライアントライブラリを読み込み -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const messagesDiv = document.getElementById('messages');
+
+        function addMessage(message) {
+            const p = document.createElement('p');
+            p.textContent = message;
+            messagesDiv.appendChild(p);
+            // 自動で一番下にスクロール
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Nginx経由でWebSocketサーバーに接続
+        // docker-compose.ymlで設定したnodeサービスに繋がります
+        const socket = io("ws://localhost", {
+            path: "/ws/"
+        });
+
+        // サーバーに接続できたときの処理
+        socket.on('connect', () => {
+            console.log('Connected to WebSocket server');
+            addMessage('✅ サーバーに接続しました。');
+        });
+
+        // サーバーから'message'というイベント名でデータを受信したときの処理
+        socket.on('message', (data) => {
+            console.log('Message from server:', data);
+            addMessage('サーバーからのメッセージ: ' + data);
+        });
+
+        // サーバーから切断されたときの処理
+        socket.on('disconnect', () => {
+            console.log('Disconnected from WebSocket server');
+            addMessage('❌ サーバーから切断されました。');
+        });
+
+    </script>
+</body>
+</html>
